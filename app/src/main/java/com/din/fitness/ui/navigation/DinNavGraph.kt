@@ -1,6 +1,7 @@
 package com.din.fitness.ui.navigation
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -8,10 +9,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -23,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -33,6 +37,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.din.fitness.AppContainer
+import com.din.fitness.ui.checkin.CheckInScreen
+import com.din.fitness.ui.checkin.CheckInViewModel
+import com.din.fitness.ui.community.CloudAccountScreen
 import com.din.fitness.ui.community.CommunityFilter
 import com.din.fitness.ui.community.CommunityScreen
 import com.din.fitness.ui.community.CommunityViewModel
@@ -61,6 +68,7 @@ private data class TopLevelTab(
 
 private val topLevelTabs = listOf(
     TopLevelTab("today", "今日", Icons.Rounded.WbSunny, Icons.Outlined.WbSunny),
+    TopLevelTab("checkin", "打卡", Icons.Rounded.TaskAlt, Icons.Outlined.TaskAlt),
     TopLevelTab("workout", "训练", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter),
     TopLevelTab("community", "社区", Icons.Rounded.Explore, Icons.Outlined.Explore),
     TopLevelTab("profile", "我的", Icons.Rounded.Person, Icons.Outlined.PersonOutline)
@@ -69,6 +77,7 @@ private val topLevelTabs = listOf(
 @Composable
 fun DinAppRoot(container: AppContainer) {
     val navController = rememberNavController()
+    val context = LocalContext.current
 
     val todayViewModel: TodayViewModel = viewModel(
         factory = TodayViewModel.factory(
@@ -77,11 +86,23 @@ fun DinAppRoot(container: AppContainer) {
             container.profileRepository
         )
     )
+    val checkInViewModel: CheckInViewModel = viewModel(
+        factory = CheckInViewModel.factory(
+            container.checkInRepository,
+            container.healthRepository,
+            container.profileRepository,
+            container.preferences
+        )
+    )
     val workoutViewModel: WorkoutViewModel = viewModel(
         factory = WorkoutViewModel.factory(container.workoutRepository)
     )
     val communityViewModel: CommunityViewModel = viewModel(
-        factory = CommunityViewModel.factory(container.communityRepository)
+        factory = CommunityViewModel.factory(
+            container.communityRepository,
+            container.preferences,
+            container.apiClient
+        )
     )
     val profileViewModel: ProfileViewModel = viewModel(
         factory = ProfileViewModel.factory(
@@ -163,6 +184,13 @@ fun DinAppRoot(container: AppContainer) {
                     )
                 }
 
+                composable("checkin") {
+                    CheckInScreen(
+                        viewModel = checkInViewModel,
+                        onShareToCommunity = { badge -> openCreatePost(badge) }
+                    )
+                }
+
                 composable("workout") {
                     WorkoutScreen(
                         viewModel = workoutViewModel,
@@ -210,7 +238,18 @@ fun DinAppRoot(container: AppContainer) {
                 composable("community") {
                     CommunityScreen(
                         viewModel = communityViewModel,
-                        onCreatePost = { openCreatePost(null) }
+                        onCreatePost = { openCreatePost(null) },
+                        onOpenCloudAccount = { navController.navigate("cloud_account") }
+                    )
+                }
+
+                composable("cloud_account") {
+                    CloudAccountScreen(
+                        preferences = container.preferences,
+                        apiClient = container.apiClient,
+                        profileRepository = container.profileRepository,
+                        onConnectedAndRefresh = { communityViewModel.refreshFromCloud() },
+                        onBack = { navController.popBackStack() }
                     )
                 }
 
@@ -226,9 +265,13 @@ fun DinAppRoot(container: AppContainer) {
                         prefilledTag = prefilled.ifBlank { null },
                         onBack = { navController.popBackStack() },
                         onPublish = { content, imageUri, tag ->
-                            communityViewModel.createPost(content, imageUri, tag) {
-                                navController.popBackStack()
-                                navigateTopTab("community")
+                            communityViewModel.createPost(context, content, imageUri, tag) { err ->
+                                if (err != null) {
+                                    Toast.makeText(context, err, Toast.LENGTH_LONG).show()
+                                } else {
+                                    navController.popBackStack()
+                                    navigateTopTab("community")
+                                }
                             }
                         }
                     )
@@ -241,7 +284,8 @@ fun DinAppRoot(container: AppContainer) {
                         onOpenSavedPosts = {
                             communityViewModel.setFilter(CommunityFilter.SAVED)
                             navigateTopTab("community")
-                        }
+                        },
+                        onOpenCloudAccount = { navController.navigate("cloud_account") }
                     )
                 }
 

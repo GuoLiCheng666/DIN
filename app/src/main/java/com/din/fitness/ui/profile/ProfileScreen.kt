@@ -90,7 +90,8 @@ import kotlin.math.roundToInt
 fun ProfileScreen(
     viewModel: ProfileViewModel,
     onOpenTrends: () -> Unit,
-    onOpenSavedPosts: () -> Unit
+    onOpenSavedPosts: () -> Unit,
+    onOpenCloudAccount: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -212,6 +213,14 @@ fun ProfileScreen(
         item {
             WarmCard {
                 ProfileMenuItem(
+                    icon = Icons.Rounded.CloudDownload,
+                    iconTint = CoralPrimary,
+                    title = "多人云端社区账号与服务器",
+                    subtitle = "登录/注册多人实时社区，同步打卡榜与图文动态",
+                    onClick = onOpenCloudAccount
+                )
+                HorizontalDivider(color = WarmBorder, modifier = Modifier.padding(vertical = 8.dp))
+                ProfileMenuItem(
                     icon = Icons.Rounded.InsertChartOutlined,
                     iconTint = SageGreen,
                     title = "健康趋势分析",
@@ -273,7 +282,7 @@ fun ProfileScreen(
 
         item {
             Text(
-                text = "DIN 动印 v2.0.0 · 离线优先架构 · 温暖陪伴每一小步",
+                text = "DIN 动印 v2.1.0 · 离线优先 + 多人云端社区 · 温暖陪伴每一小步",
                 style = MaterialTheme.typography.labelMedium,
                 color = InkMuted,
                 modifier = Modifier.padding(horizontal = 6.dp)

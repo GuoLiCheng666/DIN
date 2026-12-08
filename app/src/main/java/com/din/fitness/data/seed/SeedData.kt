@@ -1,15 +1,17 @@
 package com.din.fitness.data.seed
 
+import com.din.fitness.data.local.entity.CheckInRecordEntity
 import com.din.fitness.data.local.entity.CommentEntity
 import com.din.fitness.data.local.entity.CommunityPostEntity
 import com.din.fitness.data.local.entity.DailyLogEntity
+import com.din.fitness.data.local.entity.HabitItemEntity
 import com.din.fitness.data.local.entity.UserProfileEntity
 import com.din.fitness.data.local.entity.WorkoutRecordEntity
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * 首次安装时的温暖预置数据，帮助用户第一时间感受趋势曲线与打卡社区的鼓励氛围
+ * 首次安装时的温暖预置数据，帮助用户第一时间感受趋势曲线、习惯打卡与社区鼓励氛围
  */
 object SeedData {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
@@ -24,6 +26,41 @@ object SeedData {
         targetWeightKg = 62.0f,
         heightCm = 170.0f
     )
+
+    fun defaultHabits(): List<HabitItemEntity> = listOf(
+        HabitItemEntity(title = "喝满今日目标水杯", emoji = "💧", sortOrder = 1),
+        HabitItemEntity(title = "轻运动或拉伸 10 分钟以上", emoji = "🏋️", sortOrder = 2),
+        HabitItemEntity(title = "好好吃一顿少油营养餐", emoji = "🥗", sortOrder = 3),
+        HabitItemEntity(title = "23:30 前放下手机准备入睡", emoji = "🌙", sortOrder = 4)
+    )
+
+    fun initialCheckIns(today: LocalDate = LocalDate.now()): List<CheckInRecordEntity> {
+        val now = System.currentTimeMillis()
+        val dayMs = 86400_000L
+        return listOf(
+            CheckInRecordEntity(
+                date = today.minusDays(4).format(dateFmt),
+                mood = "元气满满",
+                note = "早起做完 15 分钟唤醒 HIIT，精神一整天",
+                habitsSummary = "完成 3/4 项日常微习惯",
+                completedAt = now - 4 * dayMs
+            ),
+            CheckInRecordEntity(
+                date = today.minusDays(2).format(dateFmt),
+                mood = "轻度恢复",
+                note = "流瑜伽把肩颈全拉开啦",
+                habitsSummary = "完成 4/4 项日常微习惯",
+                completedAt = now - 2 * dayMs
+            ),
+            CheckInRecordEntity(
+                date = today.minusDays(1).format(dateFmt),
+                mood = "稳步推进",
+                note = "傍晚吹着风慢跑 30 分钟，节奏很舒服",
+                habitsSummary = "完成 3/4 项日常微习惯",
+                completedAt = now - dayMs
+            )
+        )
+    }
 
     fun initialDailyLogs(today: LocalDate = LocalDate.now()): List<DailyLogEntity> {
         return listOf(

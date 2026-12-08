@@ -3,8 +3,11 @@ package com.din.fitness
 import android.app.Application
 import com.din.fitness.data.local.DinDatabase
 import com.din.fitness.data.preferences.AppPreferences
+import com.din.fitness.data.remote.DinApiClient
+import com.din.fitness.data.repository.CheckInRepository
 import com.din.fitness.data.repository.CommunityRepository
 import com.din.fitness.data.repository.HealthRepository
+import com.din.fitness.data.repository.LocalAndCloudCheckInRepository
 import com.din.fitness.data.repository.LocalCommunityRepository
 import com.din.fitness.data.repository.LocalHealthRepository
 import com.din.fitness.data.repository.LocalProfileRepository
@@ -19,6 +22,7 @@ import kotlinx.coroutines.launch
 class AppContainer(application: Application) {
     val database: DinDatabase = DinDatabase.getInstance(application)
     val preferences: AppPreferences = AppPreferences(application)
+    val apiClient: DinApiClient = DinApiClient()
 
     val healthRepository: HealthRepository = LocalHealthRepository(database.dailyLogDao())
     val workoutRepository: WorkoutRepository = LocalWorkoutRepository(database.workoutRecordDao())
@@ -27,6 +31,13 @@ class AppContainer(application: Application) {
         userProfileDao = database.userProfileDao()
     )
     val profileRepository: ProfileRepository = LocalProfileRepository(database)
+    val checkInRepository: CheckInRepository = LocalAndCloudCheckInRepository(
+        checkInDao = database.checkInDao(),
+        dailyLogDao = database.dailyLogDao(),
+        workoutRecordDao = database.workoutRecordDao(),
+        preferences = preferences,
+        apiClient = apiClient
+    )
 }
 
 class DinApplication : Application() {

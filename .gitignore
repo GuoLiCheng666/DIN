@@ -17,3 +17,8 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Server runtime data
+server/data/
+server/uploads/
+server/node_modules/

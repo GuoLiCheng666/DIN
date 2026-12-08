@@ -148,6 +148,40 @@ object FitnessAnalytics {
     }
 
     /**
+     * 计算连续打卡天数（支持休息日温柔保护：今日未打卡时从昨天起算，且休息日不断签）
+     */
+    fun computeCheckInStreak(
+        checkedInDates: Set<String>,
+        restDates: Set<String> = emptySet(),
+        today: LocalDate = LocalDate.now()
+    ): Int {
+        if (checkedInDates.isEmpty()) return 0
+        val todayStr = formatDate(today)
+        val yesterdayStr = formatDate(today.minusDays(1))
+
+        var cursor = when {
+            checkedInDates.contains(todayStr) -> today
+            checkedInDates.contains(yesterdayStr) || restDates.contains(yesterdayStr) -> today.minusDays(1)
+            else -> return 0
+        }
+
+        var streak = 0
+        while (true) {
+            val str = formatDate(cursor)
+            if (checkedInDates.contains(str)) {
+                streak++
+                cursor = cursor.minusDays(1)
+            } else if (restDates.contains(str)) {
+                // 安心休息日保护连续打卡心态，不计入额外天数但不断签
+                cursor = cursor.minusDays(1)
+            } else {
+                break
+            }
+        }
+        return streak
+    }
+
+    /**
      * 生成社区帖子相对时间文案
      */
     fun formatRelativeTime(timestampMs: Long, nowMs: Long = System.currentTimeMillis()): String {

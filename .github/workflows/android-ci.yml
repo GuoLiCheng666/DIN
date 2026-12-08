@@ -1,4 +1,4 @@
-name: Android CI & APK Build
+name: DIN Full-Stack CI & APK Build
 
 on:
   push:
@@ -8,9 +8,25 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  server-test:
+    name: Backend API Tests (Node 22 + SQLite)
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run server end-to-end API tests
+        working-directory: server
+        run: npm test
+
+  android-build:
+    name: Android Tests & Debug APK
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,7 +40,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests
+      - name: Run Android unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build Debug APK
@@ -33,5 +49,5 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: DIN-v2.0-debug-apk
+          name: DIN-v2.1-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

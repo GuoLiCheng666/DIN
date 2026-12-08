@@ -79,6 +79,14 @@ class FitnessAnalyticsTest {
         assertEquals(-0.6f, FitnessAnalytics.latestWeightDelta(logs)!!, 0.01f)
     }
 
+    @Test
+    fun `computeCheckInStreak preserves streak across rest days`() {
+        val today = LocalDate.of(2026, 12, 7)
+        val checked = setOf("2026-12-07", "2026-12-06", "2026-12-04")
+        val rest = setOf("2026-12-05")
+        assertEquals(3, FitnessAnalytics.computeCheckInStreak(checked, rest, today))
+    }
+
     private fun workoutOn(date: String, minutes: Int, calories: Int) = WorkoutRecordEntity(
         courseId = "test",
         courseName = "Test Workout",

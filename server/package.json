@@ -1,0 +1,14 @@
+{
+  "name": "din-fitness-server",
+  "version": "2.1.0",
+  "description": "DIN 动印 — 面向国内部署的轻量级多人健身打卡社区后端（Node.js 22 + 内置 SQLite WAL，零外部依赖）",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT"
+}
